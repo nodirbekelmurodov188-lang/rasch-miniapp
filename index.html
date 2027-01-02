@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tarixchi platformasi</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121930;
+      --surface-2: #192342;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --primary: #3b82f6;
+      --primary-2: #2563eb;
+      --gold: #d4af37;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #172347 0%, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 86px;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Official Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(18, 25, 48, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(212, 175, 55, 0.55);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Official Auth Screens */
+    .auth-wrapper {
+      max-width: 440px;
+      margin: 28px auto;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      background: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .auth-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .auth-header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button.primary {
+      width: 100%;
+      margin-top: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border: 0;
+    }
+
+    button.success {
+      background: var(--success);
+      color: #fff;
+      border: 0;
+    }
+
+    /* Layout & Navigation */
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      height: fit-content;
+    }
+
+    .nav button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+    }
+
+    .nav button:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .nav button.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      background: var(--surface-2);
+    }
+
+    .cert {
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 18px;
+      background: linear-gradient(135deg, #0f172a, #172554);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .cert img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: #fff;
+      margin-bottom: 8px;
+    }
+
+    .err {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .ok {
+      color: #4ade80;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      max-width: 340px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s ease;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 13px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        flex-direction: row;
+        overflow-x: auto;
+        border-radius: 16px 16px 0 0;
+        padding: 8px;
+      }
+      .nav button {
+        white-space: nowrap;
+        width: auto;
+        font-size: 12px;
+        padding: 9px 11px;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Loading Gate -->
+    <div id="loadingCard" class="auth-wrapper card" style="text-align:center;">
+      <img src="./logo.png" alt="Tarixchi logotipi" class="auth-logo" onerror="this.style.display='none'" />
+      <h2 style="margin:0;">Tarixchi platformasi</h2>
+      <p class="muted" style="margin-top:8px;">Tizim yuklanmoqda...</p>
+    </div>
+
+    <!-- Register Card -->
+    <div id="regCard" class="auth-wrapper card hidden">
+      <div class="auth-header">
+        <img src="./logo.png" alt="Tarixchi logotipi" class="auth-logo" onerror="this.style.display='none'" />
+        <h2>Ro‘yxatdan o‘tish</h2>
+      </div>
+      <div id="manualTgWrapReg" class="hidden">
+        <label>Telegram ID</label>
+        <input id="regTgId" type="number" placeholder="Masalan: 123456789" />
+      </div>
+      <label>Ism va familiya</label>
+      <input id="regName" placeholder="Ism va familiyangiz" />
+      <label>Kirish paroli (kamida 4 belgi)</label>
+      <input id="regPass" type="password" placeholder="Parol o‘rnating" />
+      <button class="primary" onclick="registerUser()">Saqlash va kirish</button>
+      <div id="regErr" class="err"></div>
+      <p style="text-align:center;margin-top:12px;">
+        <a href="#" onclick="showCard('loginCard');return false;" style="color:#93c5fd;font-size:13px;">Akkauntingiz bormi? Kirish</a>
+      </p>
+    </div>
+
+    <!-- Login Card -->
+    <div id="loginCard" class="auth-wrapper card hidden">
+      <div class="auth-header">
+        <img src="./logo.png" alt="Tarixchi logotipi" class="auth-logo" onerror="this.style.display='none'" />
+        <h2>TIZIMGA KIRISH</h2>
+        <p id="loginSubtitle">Rasmiy platformaga xush kelibsiz</p>
+      </div>
+      <div id="manualTgWrapLogin" class="hidden">
+        <label>Telegram ID</label>
+        <input id="loginTgId" type="number" placeholder="Masalan: 123456789" />
+      </div>
+      <label>Kirish paroli</label>
+      <input id="loginPass" type="password" placeholder="Parolingizni kiriting" />
+      <button class="primary" onclick="loginUser()">Kirish</button>
+      <div id="loginErr" class="err"></div>
+      <p style="text-align:center;margin-top:12px;">
+        <a href="#" onclick="showCard('regCard');return false;" style="color:#93c5fd;font-size:13px;">Ro‘yxatdan o‘tish</a>
+      </p>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainCard" class="hidden">
+      <header class="topbar">
+        <div class="brand">
+          <img src="./logo.png" alt="Tarixchi logotipi" class="logo-circle" onerror="this.style.display='none'" />
+          <div>
+            <h1 id="userHeading">Tarixchi platformasi</h1>
+          </div>
+        </div>
+        <div class="user-actions">
+          <span id="rolePill" class="pill">O‘quvchi</span>
+          <button onclick="lock()">Qulflash</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <nav id="staffNav" class="nav hidden">
+          <button id="btnTeachers" class="hidden" onclick="openTab('t-teachers', this)">1. O‘qituvchi & biriktirish</button>
+          <button onclick="openTab('t-groups', this)">2. Guruhlar</button>
+          <button onclick="openTab('t-tests', this)">3. Test qo‘shish</button>
+          <button onclick="openTab('t-tasks', this)">4. Vazifa berish</button>
+          <button onclick="openTab('t-attendance', this)">5. Kunlik davomat</button>
+          <button onclick="openTab('t-mastery', this)">6. Kunlik o‘zlashtirish</button>
+          <button onclick="openTab('t-videos', this)">7. Video darslar</button>
+          <button onclick="openTab('t-pdf', this)">8. PDF natijalar</button>
+        </nav>
+
+        <nav id="studentNav" class="nav hidden">
+          <button onclick="openTab('s-tests', this)">1. Test & Rash sertifikat</button>
+          <button onclick="openTab('s-tasks', this)">2. Vazifalar</button>
+          <button onclick="openTab('s-attendance', this)">3. Kunlik davomat</button>
+          <button onclick="openTab('s-mastery', this)">4. Kunlik o‘zlashtirish</button>
+          <button onclick="openTab('s-videos', this)">5. Video darslar</button>
+        </nav>
+
+        <main id="panels">
+          <!-- STAFF PANELS -->
+          <div id="t-teachers" class="tab card hidden">
+            <h3>O‘qituvchi qo‘shish</h3>
+            <label>O‘qituvchi Telegram ID</label>
+            <input id="addTId" type="number" placeholder="Masalan: 123456789" />
+            <label>O‘qituvchi F.I.Sh</label>
+            <input id="addTName" placeholder="O‘qituvchi ism-familiyasi" />
+            <button class="primary" onclick="addTeacher()">O‘qituvchi qo‘shish</button>
+
+            <h3 style="margin-top:20px;">O‘quvchini o‘qituvchiga biriktirish</h3>
+            <label>O‘quvchi Telegram ID</label>
+            <input id="linkSId" type="number" placeholder="O‘quvchi ID" />
+            <label>O‘qituvchi Telegram ID</label>
+            <input id="linkTId" type="number" placeholder="O‘qituvchi ID" />
+            <button class="primary" onclick="linkStudent()">Biriktirish</button>
+          </div>
+
+          <div id="t-groups" class="tab card hidden">
+            <h3>Guruh yaratish</h3>
+            <input id="grpName" placeholder="Guruh nomi (masalan: 11-A)" />
+            <button class="primary" onclick="createGroup()">Guruh yaratish</button>
+
+            <h3 style="margin-top:20px;">Guruhga a’zo qo‘shish</h3>
+            <input id="memGrp" placeholder="Guruh nomi" />
+            <input id="memSId" type="number" placeholder="O‘quvchi Telegram ID" />
+            <button class="primary" onclick="addMember()">Guruhga qo‘shish</button>
+          </div>
+
+          <div id="t-tests" class="tab card hidden">
+            <h3>Yangi test qo‘shish</h3>
+            <label>Test kodi</label>
+            <input id="testCode" placeholder="TARIX-1" />
+            <label>Test nomi</label>
+            <input id="testTitle" placeholder="Tarix — 1-blok" />
+            <label>Javoblar kaliti</label>
+            <input id="testKey" placeholder="ABCDE..." />
+            <label>Qiyinlik darajalari</label>
+            <input id="testDiffs" placeholder="-0.5, 0.2, 1.1" />
+            <button class="primary" onclick="addTest()">Testni saqlash</button>
+          </div>
+
+          <div id="t-tasks" class="tab card hidden">
+            <h3>Vazifa berish</h3>
+            <select id="taskType">
+              <option value="individual">Individual</option>
+              <option value="group">Guruhiy</option>
+            </select>
+            <input id="taskTarget" placeholder="O‘quvchi ID yoki Guruh nomi" />
+            <input id="taskTitle" placeholder="Vazifa matni" />
+            <button class="primary" onclick="assignTask()">Vazifa yuborish</button>
+          </div>
+
+          <div id="t-attendance" class="tab card hidden">
+            <h3>Kunlik davomat va o‘zlashtirish</h3>
+            <div class="grid-2">
+              <div>
+                <label>Sana</label>
+                <input id="attDate" type="date" />
+              </div>
+              <div>
+                <label>Guruh nomi</label>
+                <input id="attGroup" placeholder="Masalan: 11-A" />
+              </div>
+            </div>
+            <label>O‘quvchi Telegram ID</label>
+            <input id="attSId" type="number" placeholder="O‘quvchi ID" />
+            <div class="grid-2">
+              <div>
+                <label>Davomat holati</label>
+                <select id="attStatus">
+                  <option value="present">Keldi</option>
+                  <option value="late">Kechikdi</option>
+                  <option value="excused">Sababli</option>
+                  <option value="absent">Kelmadi</option>
+                </select>
+              </div>
+              <div>
+                <label>O‘zlashtirish (0–100%)</label>
+                <input id="attMastery" type="number" min="0" max="100" value="80" />
+              </div>
+            </div>
+            <label>Izoh (ixtiyoriy)</label>
+            <input id="attNote" placeholder="Qisqa izoh" />
+            <button class="primary" onclick="saveLog()">Saqlash</button>
+          </div>
+
+          <div id="t-mastery" class="tab card hidden">
+            <h3>Kunlik o‘zlashtirish</h3>
+            <p class="muted">Kunlik o‘zlashtirish 5-bo‘limdagi (0–100%) ko‘rsatkich bilan sinxron saqlanadi.</p>
+          </div>
+
+          <div id="t-videos" class="tab card hidden">
+            <h3>Video dars joylash</h3>
+            <input id="vidTitle" placeholder="Video dars mavzusi" />
+            <input id="vidUrl" placeholder="Video havola (https://...)" />
+            <input id="vidDur" placeholder="Davomiyligi (masalan: 20 min)" />
+            <button class="primary" onclick="addVideo()">Video joylash</button>
+          </div>
+
+          <div id="t-pdf" class="tab card hidden">
+            <h3>PDF natijalar eksporti</h3>
+            <select id="pdfScope">
+              <option value="group">Guruhiy natijalar</option>
+              <option value="individual">Individual natija</option>
+            </select>
+            <input id="pdfTarget" placeholder="Individual bo‘lsa O‘quvchi ID" />
+            <button class="primary" onclick="downloadPdf()">PDF yuklab olish</button>
+          </div>
+
+          <!-- STUDENT PANELS -->
+          <div id="s-tests" class="tab card hidden">
+            <h3>Test topshirish & Rash sertifikat</h3>
+            <label>Test kodi</label>
+            <input id="sCode" placeholder="TARIX-1" />
+            <label>Javoblar ketma-ketligi</label>
+            <input id="sAns" placeholder="ABCDE..." />
+            <button class="primary" onclick="submitTest()">Testni topshirish</button>
+            <div id="certBox"></div>
+            <h3 style="margin-top:20px;">Avvalgi natijalarim</h3>
+            <div id="sResults"></div>
+          </div>
+
+          <div id="s-tasks" class="tab card hidden">
+            <h3>Vazifalarim</h3>
+            <div id="sTasks"></div>
+          </div>
+
+          <div id="s-attendance" class="tab card hidden">
+            <h3>Kunlik davomat</h3>
+            <div id="sAttendance"></div>
+          </div>
+
+          <div id="s-mastery" class="tab card hidden">
+            <h3>Kunlik o‘zlashtirish</h3>
+            <div id="sMastery"></div>
+          </div>
+
+          <div id="s-videos" class="tab card hidden">
+            <h3>Video darslar</h3>
+            <div id="sVideos"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // PythonAnywhere manzilingizni kiriting:
+    const API = "https://770556542.pythonanywhere.com";
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const tgUser = tg?.initDataUnsafe?.user || null;
+    let tgId = tgUser?.id || Number(localStorage.getItem("tg_id") || 0);
+    let role = "student";
+
+    const ROLE_LABELS = {
+      head_teacher: "Bosh o‘qituvchi",
+      teacher: "O‘qituvchi",
+      student: "O‘quvchi",
+    };
+
+    const ATT_LABELS = {
+      present: "Keldi",
+      late: "Kechikdi",
+      excused: "Sababli",
+      absent: "Kelmadi",
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function showCard(id) {
+      ["loadingCard", "regCard", "loginCard", "mainCard"].forEach(x => {
+        document.getElementById(x).classList.toggle("hidden", x !== id);
+      });
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll(".tab").forEach(x => x.classList.add("hidden"));
+      const target = document.getElementById(id);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    async function req(path, method = "GET", body = null) {
+      const r = await fetch(API + path, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : null,
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || "Xatolik yuz berdi");
+      return d;
+    }
+
+    function syncManualInputs() {
+      const showManual = !tgUser?.id;
+      document.getElementById("manualTgWrapReg").classList.toggle("hidden", !showManual);
+      document.getElementById("manualTgWrapLogin").classList.toggle("hidden", !showManual);
+      if (tgId) {
+        document.getElementById("regTgId").value = tgId;
+        document.getElementById("loginTgId").value = tgId;
+      }
+    }
+
+    async function boot() {
+      document.getElementById("attDate").value = new Date().toISOString().slice(0, 10);
+      syncManualInputs();
+
+      if (!tgId) {
+        document.getElementById("loginSubtitle").textContent = "Telegram ID va parolingizni kiriting";
+        return showCard("loginCard");
+      }
+
+      try {
+        const st = await req(`/api/auth/status/${tgId}`);
+        if (!st.registered) return showCard("regCard");
+        document.getElementById("loginSubtitle").textContent =
+          `${st.full_name} (${ROLE_LABELS[st.role] || "Foydalanuvchi"})`;
+        showCard("loginCard");
+      } catch (e) {
+        document.getElementById("loginSubtitle").textContent = "Kirish uchun parolingizni kiriting";
+        showCard("loginCard");
+      }
+    }
+
+    async function registerUser() {
+      regErr.textContent = "";
+      try {
+        const idToUse = tgUser?.id || Number(document.getElementById("regTgId").value || 0);
+        if (!idToUse) throw new Error("Telegram ID kiriting.");
+        const d = await req("/api/auth/register", "POST", {
+          tg_id: idToUse,
+          full_name: regName.value.trim(),
+          password: regPass.value,
+        });
+        tgId = idToUse;
+        localStorage.setItem("tg_id", String(tgId));
+        enter(d.full_name, d.role);
+        toast("Muvaffaqiyatli ro‘yxatdan o‘tdingiz!");
+      } catch (e) {
+        regErr.textContent = e.message;
+      }
+    }
+
+    async function loginUser() {
+      loginErr.textContent = "";
+      try {
+        const idToUse = tgUser?.id || Number(document.getElementById("loginTgId").value || tgId || 0);
+        if (!idToUse) throw new Error("Telegram ID kiriting.");
+        const d = await req("/api/auth/login", "POST", {
+          tg_id: idToUse,
+          password: loginPass.value,
+        });
+        tgId = idToUse;
+        localStorage.setItem("tg_id", String(tgId));
+        enter(d.full_name, d.role);
+        toast("Xush kelibsiz!");
+      } catch (e) {
+        loginErr.textContent = e.message;
+      }
+    }
+
+    function enter(name, r) {
+      role = r;
+      userHeading.textContent = name;
+      rolePill.textContent = ROLE_LABELS[r] || "O‘quvchi";
+      const isStaff = r === "head_teacher" || r === "teacher";
+      staffNav.classList.toggle("hidden", !isStaff);
+      studentNav.classList.toggle("hidden", isStaff);
+      btnTeachers.classList.toggle("hidden", r !== "head_teacher");
+      showCard("mainCard");
+      if (isStaff) {
+        const firstBtn = document.querySelector("#staffNav button:not(.hidden)");
+        openTab(r === "head_teacher" ? "t-teachers" : "t-groups", firstBtn);
+      } else {
+        const firstBtn = document.querySelector("#studentNav button");
+        openTab("s-tests", firstBtn);
+        loadStudent();
+      }
+    }
+
+    function lock() {
+      loginPass.value = "";
+      loginErr.textContent = "";
+      showCard("loginCard");
+    }
+
+    async function addTeacher() {
+      try {
+        await req("/api/head/teachers", "POST", {
+          actor_tg_id: tgId,
+          tg_id: Number(addTId.value),
+          full_name: addTName.value.trim(),
+        });
+        toast("O‘qituvchi qo‘shildi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function linkStudent() {
+      try {
+        await req("/api/head/link-student", "POST", {
+          actor_tg_id: tgId,
+          student_tg_id: Number(linkSId.value),
+          teacher_tg_id: Number(linkTId.value),
+        });
+        toast("O‘quvchi biriktirildi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function createGroup() {
+      try {
+        await req("/api/staff/groups", "POST", { actor_tg_id: tgId, name: grpName.value.trim() });
+        toast("Guruh yaratildi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function addMember() {
+      try {
+        await req("/api/staff/groups/member", "POST", {
+          actor_tg_id: tgId,
+          group_name: memGrp.value.trim(),
+          student_tg_id: Number(memSId.value),
+        });
+        toast("O‘quvchi guruhga qo‘shildi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function addTest() {
+      try {
+        const diffs = testDiffs.value.trim()
+          ? testDiffs.value.split(",").map(Number).filter(n => !Number.isNaN(n))
+          : null;
+        await req("/api/staff/tests", "POST", {
+          actor_tg_id: tgId,
+          code: testCode.value.trim(),
+          title: testTitle.value.trim(),
+          answer_key: testKey.value.trim(),
+          difficulties: diffs,
+        });
+        toast("Test saqlandi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function assignTask() {
+      try {
+        await req("/api/staff/tasks", "POST", {
+          actor_tg_id: tgId,
+          task_type: taskType.value,
+          target: taskTarget.value.trim(),
+          title: taskTitle.value.trim(),
+        });
+        toast("Vazifa yuborildi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function saveLog() {
+      try {
+        await req("/api/staff/daily-log", "POST", {
+          actor_tg_id: tgId,
+          student_tg_id: Number(attSId.value),
+          group_name: attGroup.value.trim(),
+          log_date: attDate.value,
+          attendance: attStatus.value,
+          mastery_score: Number(attMastery.value || 0),
+          note: attNote.value.trim(),
+        });
+        toast("Davomat va o‘zlashtirish saqlandi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function addVideo() {
+      try {
+        await req("/api/staff/videos", "POST", {
+          actor_tg_id: tgId,
+          title: vidTitle.value.trim(),
+          url: vidUrl.value.trim(),
+          duration: vidDur.value.trim() || "15 min",
+        });
+        toast("Video qo‘shildi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    function downloadPdf() {
+      window.open(
+        `${API}/api/export/results.pdf?actor_tg_id=${tgId}&scope=${encodeURIComponent(pdfScope.value)}&target=${encodeURIComponent(pdfTarget.value)}`,
+        "_blank"
+      );
+    }
+
+    function renderCertificate(r) {
+      const legend = `
+        <div class="item" style="font-size:13px;line-height:1.6;">
+          ✅ Test natijalari xalqaro metodika – Rash modeli asosida hisoblangan bo‘lib, talabgorlarga to‘plagan bali asosida quyidagicha sertifikat taqdim etiladi:<br>
+          🔹 70 balldan yuqori ball — A+ daraja;<br>
+          🔹 65 - 69,9 ball — A daraja;<br>
+          🔹 60 - 64,9 ball — B+ daraja;<br>
+          🔹 55 - 59,9 ball — B daraja;<br>
+          🔹 50 - 54,9 ball — C+ daraja;<br>
+          🔹 46 - 49,9 ball — C daraja.
+        </div>`;
+      const pdfUrl = `${API}/api/certificate.pdf?student_tg_id=${tgId}&test_code=${encodeURIComponent(r.test_code)}`;
+      if (!r.certified) {
+        certBox.innerHTML = `<div class="item"><b>Sertifikat berilmadi</b><br>Rash bali: <b>${r.rasch_score}</b> (min: 46.0)</div>` + legend;
+        return;
+      }
+      certBox.innerHTML = `
+        <div class="cert">
+          <img src="./logo.png" alt="Tarixchi" onerror="this.style.display='none'" />
+          <div style="font-size:18px;font-weight:700;color:#fbbf24;">RASCH SERTIFIKATI</div>
+          <div style="margin-top:6px;">Kod: <code>${r.cert_code}</code></div>
+          <div style="margin-top:4px;">Rash bali: <b>${r.rasch_score}</b> — Daraja: <b>${r.grade_level}</b></div>
+          <div class="muted" style="margin-top:4px;">Natija: ${r.raw_score}/${r.total} (θ = ${r.theta})</div>
+          <a href="${pdfUrl}" target="_blank" style="display:inline-block;margin-top:10px;color:#93c5fd;font-weight:600;">📄 PDF sertifikatni yuklab olish</a>
+        </div>` + legend;
+    }
+
+    async function submitTest() {
+      try {
+        const r = await req("/api/student/submit-test", "POST", {
+          student_tg_id: tgId,
+          code: sCode.value.trim(),
+          answers: sAns.value.trim(),
+        });
+        renderCertificate(r);
+        loadStudent();
+        toast("Test baholandi!");
+      } catch (e) { toast(e.message); }
+    }
+
+    async function submitTask(taskId) {
+      try {
+        const val = document.getElementById(`taskSub-${taskId}`).value.trim();
+        await req("/api/student/submit-task", "POST", { task_id: taskId, submission: val });
+        toast("Vazifa yuborildi!");
+        loadStudent();
+      } catch (e) { toast(e.message); }
+    }
+
+    async function loadStudent() {
+      try {
+        const d = await req(`/api/student/dashboard/${tgId}`);
+        sResults.innerHTML = (d.results || []).map(x => `
+          <div class="item">
+            <b>${x.test_code}</b> — Rash: <b>${x.rasch_score}</b> (${x.grade_level})<br>
+            <small class="muted">${x.cert_code || "Sertifikatsiz"}</small>
+          </div>
+        `).join("") || `<p class="muted">Hali test natijalari yo‘q.</p>`;
+
+        sTasks.innerHTML = (d.tasks || []).map(t => `
+          <div class="item">
+            <b>${t.title}</b> <span class="pill" style="margin-left:6px;">${t.status}</span>
+            <p class="muted" style="margin:6px 0;">Maqsad: ${t.target}</p>
+            <input id="taskSub-${t.id}" placeholder="Javobingizni yozing..." value="${t.submission || ""}" />
+            <button style="margin-top:8px;" onclick="submitTask(${t.id})">Topshirish</button>
+          </div>
+        `).join("") || `<p class="muted">Vazifalar yo‘q.</p>`;
+
+        sAttendance.innerHTML = (d.daily_logs || []).map(x => `
+          <div class="item">${x.log_date} (${x.group_name || "—"}) — <b>${ATT_LABELS[x.attendance] || x.attendance}</b></div>
+        `).join("") || `<p class="muted">Ma’lumot yo‘q.</p>`;
+
+        sMastery.innerHTML = (d.daily_logs || []).map(x => `
+          <div class="item">${x.log_date} — O‘zlashtirish: <b>${x.mastery_score}%</b>${x.note ? `<br><small class="muted">${x.note}</small>` : ""}</div>
+        `).join("") || `<p class="muted">Ma’lumot yo‘q.</p>`;
+
+        sVideos.innerHTML = (d.videos || []).map(v => `
+          <div class="item">
+            <b>${v.title}</b> <span class="muted">(${v.duration})</span><br>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+              <a href="${v.url}" target="_blank" style="color:#93c5fd;font-weight:600;">Ko‘rish</a>
+              <button class="${v.watched ? "success" : ""}" onclick="watchVid(${v.id})">${v.watched ? "Ko‘rilgan ✓" : "Ko‘rdim"}</button>
+            </div>
+          </div>
+        `).join("") || `<p class="muted">Video darslar yo‘q.</p>`;
+      } catch (e) {
+        toast("Ma’lumotlarni yuklab bo‘lmadi.");
+      }
+    }
+
+    async function watchVid(id) {
+      try {
+        await req("/api/student/watch-video", "POST", { student_tg_id: tgId, video_id: id });
+        toast("Belgilandi!");
+        loadStudent();
+      } catch (e) { toast(e.message); }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
